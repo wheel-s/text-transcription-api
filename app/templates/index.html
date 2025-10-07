@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transcribing</title>
+</head>
+    <style>
+        
+        .box{
+            background-color: hsl(0, 0%, 90%);
+            display: flex;
+            padding: 1rem;
+            justify-self: center;
+            width: 26.5rem;
+            border-radius: 6px;
+            margin: 2rem;
+        }
+        .cl{
+            background-color: blue;
+            padding: .1rem;
+            margin-left: rem;
+            width: 165%;
+        }
+        .h1{
+            font-size: 1.4rem;
+            font-family: monospace;
+            text-align: center;
+        }
+        .text{
+            font-size: 1em ;
+            font-family:monospace;
+        }
+        .textarea{
+            padding-left:.8rem ;
+            padding-top: .5rem;
+            width: 160%;
+            height: 5rem;
+            border-radius: 4px;
+        }
+        .la{
+            font-size: 1.05em ;
+            font-family:monospace;
+            margin-bottom: .5rem;
+        }
+        .lang{
+            border-radius: 4px;
+            width:160%;
+            height: 1.7rem;
+            padding-left: .6rem;
+            font-size: 1em ;
+            font-family:monospace;
+        }
+        .late{
+            margin-top: 2rem;
+            width: 163%;
+            height: 2.4rem;
+            background-color: hsl(220, 20%, 40%);
+            border:none;
+            border-radius: 5px;
+            color: white;
+            padding-left: .6rem;
+            font-size: 1.1em ;
+            font-family:monospace;
+
+        }
+        .checks{
+            font-size: 1.05em ;
+            font-family:monospace;
+            margin-bottom: .5rem;
+        }
+        .id{
+            border-radius: 4px;
+            width:160%;
+            height: 1.7rem;
+            padding-left: .6rem;
+            margin-bottom: 1rem;
+            font-size: 1em ;
+            font-family:monospace;
+        }
+        .button{
+         
+          .check{
+            background-color: green;
+            color: white;
+            border: none;
+            padding: .6rem;
+            border-radius: 4px;
+            font-size: 1em ;
+            font-family:monospace;
+          }
+          .corner{
+            background-color: gray;
+            margin-left: 1rem;
+            color: white;
+            border: none;
+            padding: .6rem;
+            border-radius: 4px;
+            font-size: 1em ;
+            font-family:monospace;
+          }
+        }
+        
+    </style>
+<body>
+    <section class="box">
+     <div>
+        <div class="cl"></div>
+        <div>
+            <h1 class="h1">Translation Service</h1>
+        </div>
+        <div>
+            <p class="text">Text to translate</p>
+            <textarea placeholder="Enter text here" class="textarea" id="text"></textarea>
+        </div>
+        <div>
+            <h3 class="la">Languages to be Translated</h3>
+            <input placeholder="e.g french, german" id="languages" class="lang"/>
+            <button class="late" onclick="submit()">Translate</button>
+        </div>
+
+        <div>
+            <h4 class="checks">Check translation by id</h4>
+            <input placeholder="Enter transcription id" class="id" id="checkId"/>
+
+        </div>
+
+        <div class="button">
+            <button class="check" id="check">Check status</button>
+            <button class="corner">check Coner</button>
+        </div>
+
+        <div>
+            <p class="response"></p>
+        </div>
+    </div>
+    </section>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+    async function submit(){
+        const text = document.getElementById("text").value
+        const languages = document.getElementById("languages").value.split(',').map(lang=>lang.trim());
+        const response = document.querySelector("response")
+        
+        if(!text || languages === 0 || languages[0] === ""){
+            alert("please provide both texxt and language")
+            return;
+        }
+        
+
+        /*
+        const progressBar = document.getElementById("progress-bar")
+        const progressText = document.getElementById("progress-Test")
+        progressBar.classList.remove("bg-sucess")
+        progressBar.classList.add("bg-primary")
+        progressBar.style.width = '0%'
+        progressText.textContent='Translation in progress'
+          */
+        try{
+            const response = await axios.post(' http://127.0.0.1:8000/translate',{
+                text:JSON.stringify(text),
+                languages:languages
+            })
+            const taskId = response
+            alert(`Task ID: ${taskId}`)
+            response.textContent = JSON.stringify(response)
+
+            /*document.getElementById('progress-container').style.display = 'block'
+            document.getElementById("results").style.display = 'none'
+            document.getElementById('status-cont').style.display= 'none'
+            document.getElementById('content-cont').style.display='none'
+            */
+
+
+        }catch(err){
+            console.error("error insubmitting translation", err)
+            alert("An error occured while translationg, please try again")
+
+        }
+
+        async function checkStatus(){
+            const id = document.getElementById("searchId").value
+            try{
+                const response = await axios.get(`loccalhost:8000/translate/${id}`)
+                const translationResult = response.data
+                document.getElementById("translationResults").textContent = JSON.stringify(translationResult.translations, null, 2)
+                document.getElementById('result').style.display= 'block'
+
+
+                document.getElementById("statusResult").textContent = `status ${translationResult.status}`
+
+                document.getElementById('status-container').style.display = 'block'
+            }catch(err){
+                console.error("Error fetching translations status", err)
+                alert("Anerror while fetching translation status. Plase try again")
+            }
+            
+        }
+        async function checkContent(){
+            const id = document.getElementById("searchId").value
+            try{
+
+                
+                const response = await axios.get(`loccalhost:8000/translate/content/${id}`)
+                const translationResult = response.data
+                document.getElementById("translationResults").textContent = JSON.stringify(translationResult.translations, null, 2)
+                document.getElementById('result').style.display= 'block'
+            }catch(err){
+                console.error("Error fetching translations status", err)
+                alert("Anerror while fetching translation status. Plase try again")
+            }
+            
+        }
+    }
+   
+    
+</script>
+</body>
+</html>

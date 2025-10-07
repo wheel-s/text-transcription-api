@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlalchemy
+requests
+pydantic
+python-dotenv
+beautifulsoup4
+jinja2
+gunicorn
+openai
+alembic
+psycopg2
