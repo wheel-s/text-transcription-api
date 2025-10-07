@@ -1,7 +1,7 @@
 # Transcription API(FastAPI + OpenAI)
 This is a basic text transcription API built with FastAPI. It uses OpenAI API to convert text input into transcribed output.
 
-##Setup:
+## Setup:
 1. Clone the repository:
    ```bash
    git clone https://github.com/<your-username>/transcription.git
